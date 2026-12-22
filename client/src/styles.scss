@@ -1,0 +1,68 @@
+@use './app/app';
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap');
+
+:root {
+  color-scheme: dark;
+  --page: #151513;
+  --ivory: #eeeae0;
+  --gold: #c9a866;
+  --muted: #77766f;
+  --line: #33332d;
+  --body-font: 'DM Sans', 'Segoe UI', sans-serif;
+  --display-font: 'Playfair Display', Georgia, serif;
+  font-family: var(--body-font);
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  min-width: 320px;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(201, 168, 102, 0.035), transparent 35%),
+    var(--page);
+  color: var(--ivory);
+  margin: 0;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--page);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

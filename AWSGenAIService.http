@@ -1,0 +1,6 @@
+@AWSGenAIService_HostAddress = http://localhost:5215
+
+GET {{AWSGenAIService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

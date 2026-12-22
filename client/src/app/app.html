@@ -1,0 +1,258 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Bedrock Atlas home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 3 28 10v12L16 29 4 22V10L16 3Z" />
+          <path d="m10 12 6-3.5 6 3.5v8l-6 3.5-6-3.5v-8Z" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>BEDROCK</strong>
+        <span>MODEL ATLAS</span>
+      </span>
+    </a>
+
+    <div class="topbar-right">
+      <span class="region-indicator"><span class="status-dot"></span> AWS FOUNDATION MODELS</span>
+      <span class="topbar-divider"></span>
+      <span class="region-label">CATALOG</span>
+      <span class="avatar" aria-label="Workspace">A</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span></span> THE MODEL DIRECTORY</div>
+      <div class="intro-row">
+        <div>
+          <h1>Find your next<br /><em>foundation.</em></h1>
+          <p class="intro-copy">
+            Explore the models available in Amazon Bedrock.<br class="desktop-break" />
+            One considered view of every possibility.
+          </p>
+        </div>
+        <div class="intro-aside">
+          <span class="aside-index">01 — 04</span>
+          <span class="aside-rule"></span>
+          <p>CURATED FOR<br />WHAT COMES NEXT</p>
+        </div>
+      </div>
+      <div class="intro-bottom">
+        <span>MODEL CATALOGUE <span class="intro-slash">/</span> AMAZON BEDROCK</span>
+        <span>BUILT FOR EXPLORATION <span class="intro-slash">✳</span></span>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="Catalog overview">
+      <article class="overview-card overview-total">
+        <span class="overview-label">IN THE CATALOGUE</span>
+        <div class="overview-value">{{ models().length }}<span> models</span></div>
+        <span class="overview-foot">ACROSS {{ providers().length }} PROVIDERS</span>
+      </article>
+      <article class="overview-card">
+        <span class="overview-label">MODEL PROVIDERS</span>
+        <div class="overview-value">{{ providers().length }}<span> partners</span></div>
+        <span class="overview-foot">A WORLD OF INTELLIGENCE</span>
+      </article>
+      <article class="overview-card">
+        <span class="overview-label">STREAMING READY</span>
+        <div class="overview-value">{{ streamingCount() }}<span> models</span></div>
+        <span class="overview-foot">RESPONSIVE BY DESIGN</span>
+      </article>
+      <article class="overview-note">
+        <span class="note-spark" aria-hidden="true">✳</span>
+        <p>Good ideas deserve<br /><em>the right model.</em></p>
+        <span class="note-caption">TAKE YOUR TIME. FIND YOURS.</span>
+      </article>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog-heading">
+      <div class="catalog-heading">
+        <div>
+          <div class="section-kicker">THE LINEUP <span>—</span> 01</div>
+          <h2 id="catalog-heading">Models, <em>meet you.</em></h2>
+        </div>
+        <button class="refresh-button" type="button" (click)="loadModels()" [disabled]="loading()">
+          <svg [class.spinning]="loading()" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5v4h-4" />
+          </svg>
+          {{ loading() ? 'Refreshing' : 'Refresh catalogue' }}
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="category-tabs" role="group" aria-label="Filter by model type">
+          @for (category of categories; track category.value) {
+            <button
+              type="button"
+              [attr.aria-pressed]="activeCategory() === category.value"
+              [class.active]="activeCategory() === category.value"
+              (click)="activeCategory.set(category.value)"
+            >
+              {{ category.label }}
+            </button>
+          }
+        </div>
+
+        <div class="filters">
+          <label class="search-box">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="8.8" cy="8.8" r="5.8" />
+              <path d="m13.2 13.2 4 4" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Find a model"
+              aria-label="Search models"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+            />
+            <kbd>⌘ K</kbd>
+          </label>
+          <label class="provider-filter">
+            <span class="sr-only">Filter by provider</span>
+            <select
+              [ngModel]="selectedProvider()"
+              (ngModelChange)="selectedProvider.set($event)"
+              aria-label="Filter by provider"
+            >
+              <option value="ALL">All providers</option>
+              @for (provider of providers(); track provider) {
+                <option [value]="provider">{{ provider }}</option>
+              }
+            </select>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </label>
+        </div>
+      </div>
+
+      <div class="results-line">
+        <span>
+          SHOWING <strong>{{ filteredModels().length }}</strong> OF
+          <strong>{{ models().length }}</strong> MODELS
+        </span>
+        @if (lastUpdated(); as updated) {
+          <span>LAST UPDATED {{ updated | date: 'h:mm a' }}</span>
+        }
+      </div>
+
+      @if (error()) {
+        <div class="state-panel error-panel" role="alert">
+          <span class="state-symbol">!</span>
+          <div>
+            <strong>Catalog unavailable</strong>
+            <p>{{ error() }}</p>
+          </div>
+          <button type="button" class="state-action" (click)="loadModels()">Try again</button>
+        </div>
+      } @else if (loading() && models().length === 0) {
+        <div class="state-panel loading-panel" role="status">
+          <span class="loader"></span>
+          <span>Gathering the lineup<span class="loading-dots">...</span></span>
+        </div>
+      } @else if (filteredModels().length === 0) {
+        <div class="state-panel empty-panel">
+          <span class="empty-star">✳</span>
+          <strong>{{ models().length ? 'Nothing in this collection just yet.' : 'No models to show.' }}</strong>
+          <p>{{ models().length ? 'Try another search or loosen your filters.' : 'The API returned an empty model catalogue.' }}</p>
+          @if (models().length) {
+            <button type="button" class="state-action" (click)="search.set(''); selectedProvider.set('ALL'); activeCategory.set('ALL')">
+              Clear filters
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="model-grid">
+          @for (model of filteredModels(); track model.modelId) {
+            <article class="model-card">
+              <div class="card-topline">
+                <span class="provider-name">{{ providerName(model) }}</span>
+                @if (model.modelLifecycle?.status) {
+                  <span class="lifecycle" [class.lifecycle-retired]="model.modelLifecycle?.status === 'LEGACY'">
+                    <span></span>{{ model.modelLifecycle?.status }}
+                  </span>
+                }
+              </div>
+              <div class="model-identity">
+                <div class="provider-monogram" [attr.data-provider]="providerName(model).toLowerCase()">
+                  {{ providerName(model).slice(0, 1) }}
+                </div>
+                <div class="model-title">
+                  <h3>{{ modelName(model) }}</h3>
+                  <p>{{ model.modelId }}</p>
+                </div>
+              </div>
+              <div class="card-meta">
+                <div class="modality-line">
+                  <span class="meta-label">MODALITIES</span>
+                  <span>{{ modalitySummary(model) }}</span>
+                </div>
+                <div class="capability-row">
+                  @for (modality of modalitiesFor(model); track modality) {
+                    <span class="modality-tag">{{ modality }}</span>
+                  }
+                  @if (model.responseStreamingSupported) {
+                    <span class="capability-tag"><span></span> STREAMING</span>
+                  }
+                </div>
+              </div>
+              <div class="card-footer">
+                <span>FOUNDATION MODEL</span>
+                <button
+                  type="button"
+                  class="details-button"
+                  [attr.aria-label]="'View details for ' + modelName(model)"
+                  (click)="selectedModel.set(model)"
+                >
+                  Explore
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10h11m-4-4 4 4-4 4" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <footer class="page-footer">
+      <span>MADE FOR THE CURIOUS <span>✳</span></span>
+      <span>POWERED BY AMAZON BEDROCK</span>
+      <span>© MODEL ATLAS 2025</span>
+    </footer>
+  </main>
+
+  @if (selectedModel(); as model) {
+    <div class="detail-backdrop" (click)="closeDetails()" (keydown.escape)="closeDetails()">
+      <section
+        class="detail-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="detail-topline">
+          <span class="section-kicker">MODEL DETAILS <span>—</span> 01</span>
+          <button class="close-button" type="button" aria-label="Close model details" (click)="closeDetails()">×</button>
+        </div>
+        <div class="detail-provider">{{ providerName(model) }}</div>
+        <h2 id="detail-title">{{ modelName(model) }}</h2>
+        <p class="detail-id">{{ model.modelId }}</p>
+        <div class="detail-divider"></div>
+        <dl class="detail-list">
+          <div><dt>Input modalities</dt><dd>{{ model.inputModalities?.join(', ') || 'Not specified' }}</dd></div>
+          <div><dt>Output modalities</dt><dd>{{ model.outputModalities?.join(', ') || 'Not specified' }}</dd></div>
+          <div><dt>Streaming</dt><dd>{{ model.responseStreamingSupported ? 'Supported' : 'Not supported' }}</dd></div>
+          <div><dt>Inference types</dt><dd>{{ model.inferenceTypesSupported?.join(', ') || 'Not specified' }}</dd></div>
+          <div><dt>Customizations</dt><dd>{{ model.customizationsSupported?.join(', ') || 'None listed' }}</dd></div>
+          <div><dt>Lifecycle</dt><dd>{{ model.modelLifecycle?.status || 'Not specified' }}</dd></div>
+        </dl>
+        <button class="detail-done" type="button" (click)="closeDetails()">Back to the lineup <span>↗</span></button>
+      </section>
+    </div>
+  }
+</div>
